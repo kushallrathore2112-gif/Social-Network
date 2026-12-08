@@ -60,3 +60,39 @@ int areFriends(int a, int b) {
             return 1;
     return 0;
 }
+void addUser(void) {
+    char name[NAME_LEN];
+    readLine("Enter name: ", name, NAME_LEN);
+
+    if (name[0] == '\0') { printf("Name cannot be empty.\n"); return; }
+    if (findUser(name) != -1) { printf("User already exists.\n"); return; }
+
+    if (count == capacity) {
+        capacity = capacity ? capacity * 2 : 4;
+        users = check(realloc(users, capacity * sizeof(User)));
+    }
+    strcpy(users[count].name, name);
+    users[count].friends = NULL;
+    count++;
+    printf("%s added.\n", name);
+}
+
+void addEdge(int from, int to) {
+    Node *n = check(malloc(sizeof(Node)));
+    n->user = to;
+    n->next = users[from].friends;
+    users[from].friends = n;
+}
+
+void removeEdge(int from, int to) {
+    Node **p = &users[from].friends;
+    while (*p) {
+        if ((*p)->user == to) {
+            Node *dead = *p;
+            *p = dead->next;
+            free(dead);
+            return;
+        }
+        p = &(*p)->next;
+    }
+}
