@@ -96,3 +96,87 @@ void removeEdge(int from, int to) {
         p = &(*p)->next;
     }
 }
+
+void addFriendship(void) {
+    int a = askUser("First user: ");
+    if (a == -1) return;
+    int b = askUser("Second user: ");
+    if (b == -1) return;
+
+    if (a == b) { printf("A user cannot befriend themselves.\n"); return; }
+    if (areFriends(a, b)) { printf("They are already friends.\n"); return; }
+
+    addEdge(a, b);
+    addEdge(b, a);
+    printf("%s and %s are now friends.\n", users[a].name, users[b].name);
+}
+
+void removeFriendship(void) {
+    int a = askUser("First user: ");
+    if (a == -1) return;
+    int b = askUser("Second user: ");
+    if (b == -1) return;
+
+    if (!areFriends(a, b)) { printf("They are not friends.\n"); return; }
+
+    removeEdge(a, b);
+    removeEdge(b, a);
+    printf("Friendship removed.\n");
+}
+
+void showNetwork(void) {
+    if (count == 0) { printf("Network is empty.\n"); return; }
+    for (int i = 0; i < count; i++) {
+        printf("%s ->", users[i].name);
+        for (Node *n = users[i].friends; n; n = n->next)
+            printf(" %s", users[n->user].name);
+        printf("\n");
+    }
+}
+
+void printPath(const int *parent, int v) {
+    if (parent[v] != v) {
+        printPath(parent, parent[v]);
+        printf(" -> ");
+    }
+    printf("%s", users[v].name);
+}
+
+void shortestPath(void) {
+    int src = askUser("From user: ");
+    if (src == -1) return;
+    int dest = askUser("To user: ");
+    if (dest == -1) return;
+
+    int *queue = check(malloc(count * sizeof(int)));
+    int *parent = check(malloc(count * sizeof(int)));
+    for (int i = 0; i < count; i++)
+        parent[i] = -1;
+
+    int front = 0, rear = 0;
+    queue[rear++] = src;
+    parent[src] = src;
+
+    while (front < rear && parent[dest] == -1) {
+        int u = queue[front++];
+        for (Node *n = users[u].friends; n; n = n->next) {
+            if (parent[n->user] == -1) {
+                parent[n->user] = u;
+                queue[rear++] = n->user;
+            }
+        }
+    }
+
+    if (parent[dest] == -1) {
+        printf("No connection found.\n");
+    } else {
+        int steps = 0;
+        for (int v = dest; v != src; v = parent[v])
+            steps++;
+        printf("Shortest connection: ");
+        printPath(parent, dest);
+        printf("\nDegree of separation: %d\n", steps);
+    }
+    free(queue);
+    free(parent);
+}
